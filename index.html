@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<!-- saved from url=(0064)file:///C:/Users/BRUNOPEREIRA/Downloads/cadastro_clientes_4.html -->
+<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Cadastro de Clientes</title>
+<link href="./Sistema de Cadastro de Clientes_files/css2" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2333;
+    --border: #2a3048;
+    --accent: #4f7cff;
+    --accent2: #38e2b0;
+    --danger: #ff5c5c;
+    --warning: #ffb347;
+    --text: #e8ecf4;
+    --text2: #8a94b0;
+    --text3: #4e5a78;
+    --radius: 10px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  body.light {
+    --bg: #f0f4ff;
+    --surface: #ffffff;
+    --surface2: #eef1fb;
+    --border: #d0d8ef;
+    --accent: #3a63e8;
+    --accent2: #0fa87a;
+    --danger: #e03c3c;
+    --warning: #d4860a;
+    --text: #111827;
+    --text2: #4b5680;
+    --text3: #9aa3be;
+    --shadow: 0 4px 24px rgba(60,80,160,0.10);
+  }
+  body.light #val-msg {
+    background: #fff0f0;
+    border-color: var(--danger);
+    color: #c0000a;
+  }
+  .theme-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; cursor: pointer; width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; transition: all .25s; color: var(--text2);
+    flex-shrink: 0;
+  }
+  .theme-btn:hover { border-color: var(--accent); color: var(--accent); transform: rotate(20deg); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.3px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 14px 20px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    color: var(--text2);
+    font-weight: 500;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: all .2s;
+    letter-spacing: .2px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  /* MAIN */
+  main { max-width: 900px; margin: 0 auto; padding: 32px 16px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  /* SECTION */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .section-title {
+    padding: 14px 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text2);
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::before {
+    content: '';
+    width: 3px; height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .section-body { padding: 20px; }
+  /* GRID */
+  .grid { display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  /* FORM */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    letter-spacing: .3px;
+  }
+  .field input, .field select, .field textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79,124,255,.15);
+  }
+  .field input.invalid, .field select.invalid {
+    border-color: var(--danger) !important;
+    box-shadow: 0 0 0 3px rgba(255,92,92,.15) !important;
+    animation: shake .3s ease;
+  }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-5px)}
+    60%{transform:translateX(5px)}
+  }
+  /* VALIDATION TOAST */
+  #val-msg {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-10px);
+    background: #2a0e0e; border: 1px solid var(--danger); color: #ffb0b0;
+    padding: 11px 20px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow); z-index: 9999; opacity: 0;
+    transition: all .25s; white-space: nowrap; max-width: 90vw; text-align: center;
+    pointer-events: none;
+  }
+  #val-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .field select option { background: var(--surface2); }
+  .field select optgroup { background: var(--bg); color: var(--accent2); font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+  /* CHECKBOXES */
+  .checklist { display: flex; flex-direction: column; gap: 10px; }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .check-item:hover { border-color: var(--accent); background: rgba(79,124,255,.05); }
+  .check-item input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+  .check-item label { cursor: pointer; font-size: 13px; color: var(--text2); }
+  /* UPLOAD */
+  .upload-area {
+    border: 1.5px dashed var(--border);
+    border-radius: 7px;
+    padding: 16px 20px;
+    text-align: center;
+    color: var(--text3);
+    cursor: pointer;
+    transition: all .2s;
+    font-size: 13px;
+  }
+  .upload-area:hover { border-color: var(--accent); color: var(--text2); background: rgba(79,124,255,.04); }
+  .upload-area input { display: none; }
+  .upload-btns { display: flex; gap: 10px; margin-bottom: 10px; }
+  .upload-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; padding: 14px 10px;
+    border: 1.5px dashed var(--border); border-radius: 8px;
+    cursor: pointer; transition: all .2s; color: var(--text3); font-size: 12px; font-weight: 600;
+    background: transparent; font-family: 'DM Sans', sans-serif;
+  }
+  .upload-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,124,255,.05); }
+  .upload-btn .ub-icon { font-size: 24px; line-height: 1; }
+  .upload-btn input { display: none; }
+  .upload-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .upload-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 12px; font-size: 12px;
+  }
+  .upload-item-name { color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+  .remove-file { color: var(--danger); cursor: pointer; font-size: 16px; line-height: 1; }
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 18px; border-radius: 7px; border: none;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .18s; letter-spacing: .2px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #3b6aff; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(79,124,255,.35); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: rgba(255,92,92,.12); color: var(--danger); border: 1px solid rgba(255,92,92,.2); }
+  .btn-danger:hover { background: rgba(255,92,92,.22); }
+  .btn-success { background: rgba(56,226,176,.12); color: var(--accent2); border: 1px solid rgba(56,226,176,.2); }
+  .btn-success:hover { background: rgba(56,226,176,.22); }
+  .form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  /* HISTORICO TABLE */
+  .search-bar {
+    display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .search-bar input {
+    flex: 1; min-width: 200px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 7px; color: var(--text); padding: 9px 14px;
+    font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none;
+    transition: border-color .2s;
+  }
+  .search-bar input:focus { border-color: var(--accent); }
+  .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--surface2); }
+  thead th {
+    padding: 12px 14px; text-align: left;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .8px; color: var(--text2); white-space: nowrap;
+  }
+  tbody tr { border-top: 1px solid var(--border); transition: background .15s; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 11px 14px; color: var(--text2); }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; letter-spacing: .3px;
+  }
+  .badge-cnpj { background: rgba(79,124,255,.15); color: var(--accent); }
+  .badge-cpf { background: rgba(56,226,176,.15); color: var(--accent2); }
+  .badge-ativo { background: rgba(56,226,176,.15); color: var(--accent2); }
+  .badge-pendente { background: rgba(255,179,71,.15); color: var(--warning); }
+  .td-actions { display: flex; gap: 6px; }
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 12px 20px; border-radius: 8px;
+    font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow); z-index: 9999;
+    transform: translateY(80px); opacity: 0;
+    transition: all .3s cubic-bezier(.4,0,.2,1);
+    max-width: 320px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.ok { border-left: 3px solid var(--accent2); }
+  #toast.err { border-left: 3px solid var(--danger); }
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.7); z-index: 500;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 28px; max-width: 480px; width: 100%;
+    box-shadow: var(--shadow);
+  }
+  .modal h3 { font-size: 16px; margin-bottom: 8px; }
+  .modal p { color: var(--text2); font-size: 13px; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  /* CHECKBOX SELECT */
+  .row-check { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+  thead th:first-child { width: 40px; }
+  tbody tr.selected-row { background: rgba(79,124,255,.08) !important; }
+  /* SELECTION BAR */
+  #sel-bar {
+    display: none;
+    align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    background: var(--surface2); border: 1px solid var(--accent);
+    border-radius: 8px; padding: 12px 18px; margin-bottom: 14px;
+  }
+  #sel-bar.visible { display: flex; }
+  #sel-count { font-size: 13px; font-weight: 600; color: var(--accent); }
+  /* EMPTY */
+  .empty { text-align: center; padding: 48px 24px; color: var(--text3); }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; }
+  /* PDF PRINT */
+  @media print {
+    header, .tabs, .form-actions, .search-bar .btn, .td-actions, #toast { display: none !important; }
+    body { background: #fff; color: #111; }
+    .section { border: 1px solid #ccc; break-inside: avoid; }
+    .section-title { background: #f0f0f0; color: #444; }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 600px) {
+    main { padding: 16px 10px; }
+    .form-actions { flex-direction: column; }
+    .btn { width: 100%; justify-content: center; }
+    header { padding: 0 12px; }
+    .tabs { padding: 0 8px; }
+    .tab { padding: 12px 14px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    Sistema de Cadastro
+  </div>
+  <div class="header-right">
+    <span style="font-size:12px;color:var(--text3);font-family:&#39;DM Mono&#39;,monospace;" id="clock">01/06/2026 20:05</span>
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Modo claro">🌙</button>
+  </div>
+</header>
+
+<div id="val-msg"></div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab(0)">📋 Cadastro CNPJ</div>
+  <div class="tab" onclick="switchTab(1)">👤 Cadastro CPF</div>
+  <div class="tab" onclick="switchTab(2)">📊 Histórico</div>
+</div>
+
+<main>
+
+<!-- ABA 1: CNPJ -->
+<div class="tab-panel active" id="panel-0">
+  <div class="section">
+    <div class="section-title">Dados da Empresa</div>
+    <div class="section-body grid grid-2">
+      <div class="field" style="grid-column:1/-1"><label>Razão Social</label><input type="text" id="cn-razao" placeholder="Nome completo da empresa"></div>
+      <div class="field"><label>Nome Fantasia</label><input type="text" id="cn-fantasia" placeholder="Nome fantasia"></div>
+      <div class="field"><label>CNPJ</label><input type="text" id="cn-cnpj" placeholder="00.000.000/0000-00" maxlength="18" oninput="maskCNPJ(this)"></div>
+      <div class="field"><label>Inscrição Estadual</label><input type="text" id="cn-ie" placeholder="Inscrição estadual"></div>
+      <div class="field"><label>Telefone</label><input type="text" id="cn-tel" placeholder="(00) 00000-0000" maxlength="15" oninput="maskPhone(this)"></div>
+      <div class="field" style="grid-column:1/-1"><label>E-mail</label><input type="email" id="cn-email" placeholder="contato@empresa.com.br"></div>
+      <div class="field" style="grid-column:1/-1"><label>Responsável</label><input type="text" id="cn-resp" placeholder="Nome do responsável"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Endereço</div>
+    <div class="section-body grid grid-2">
+      <div class="field" style="position:relative">
+        <label>CEP</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="cn-cep" placeholder="00000-000" maxlength="9" oninput="maskCEP(this)" onblur="buscaCEP('cn')" style="flex:1">
+          <span id="cn-cep-loading" style="display:none;font-size:18px;animation:spin 1s linear infinite;">⏳</span>
+        </div>
+      </div>
+      <div class="field" style="grid-column:1/-1"><label>Endereço</label><input type="text" id="cn-end" placeholder="Rua, Avenida..."></div>
+      <div class="field"><label>Número</label><input type="text" id="cn-num" placeholder="Nº"></div>
+      <div class="field"><label>Bairro</label><input type="text" id="cn-bairro" placeholder="Bairro"></div>
+      <div class="field"><label>Cidade</label><input type="text" id="cn-cidade" placeholder="Cidade"></div>
+      <div class="field"><label>Estado</label>
+        <select id="cn-estado"><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Dados Comerciais</div>
+    <div class="section-body grid grid-2">
+      <div class="field"><label>Segmento</label>
+        <select id="cn-seg"><option value="">Selecione</option><optgroup label="ACUTE"><option>(ACUTE) HOSPITAIS</option><option>(ACUTE) PACIENTE A.F.</option><option>(ACUTE) PREFEITURAS</option><option>(ACUTE) UPA'S</option></optgroup><optgroup label="POS ACUTE"><option>(POS ACUTE) CIRURGICAS VAREJO</option><option>(POS ACUTE) CLINICA CARDIOLOGI</option><option>(POS ACUTE) CLINICA FISIOTERA</option><option>(POS ACUTE) CLINICA ODONTOLOGI</option><option>(POS ACUTE) CLINICA OFTALMOLOG</option><option>(POS ACUTE) CLINICA ORTOPEDIA</option><option>(POS ACUTE) CLINICA PODOLOGIA</option><option>(POS ACUTE) CLINICAS GERAIS</option><option>(POS ACUTE) CONSUMIDOR FINAL</option><option>(POS ACUTE) DISTRIBUIDOR</option><option>(POS ACUTE) ENFERMEIROS</option><option>(POS ACUTE) ESTETICA</option><option>(POS ACUTE) FARMACIAS</option><option>(POS ACUTE) HOME CARE</option><option>(POS ACUTE) INSTITU. DE ENSINO</option><option>(POS ACUTE) INSTITU. RELIGIOSA</option><option>(POS ACUTE) LABORATORIOS</option><option>(POS ACUTE) USINA</option><option>(POS ACUTE) VETERINARIO</option></optgroup></select>
+      </div>
+      <div class="field"><label>Vendedor</label><input type="text" id="cn-vend" placeholder="Nome do vendedor"></div>
+      <div class="field"><label>Tabela de Preço</label>
+        <input type="text" id="cn-tabela" placeholder="Informe a tabela de preço">
+      </div>
+      <div class="field"><label>Condição de Pagamento</label>
+        <input type="text" id="cn-cond" placeholder="Informe a condição de pagamento">
+      </div>
+      <div class="field"><label>Prazo de Pagamento</label><input type="text" id="cn-prazo" placeholder="Ex: 30 dias"></div>
+      <div class="field"><label>Limite de Crédito (R$)</label><input type="number" id="cn-limite" placeholder="0,00" min="0"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Documentação Necessária</div>
+    <div class="section-body">
+      <div class="checklist">
+        <div class="check-item"><input type="checkbox" id="cn-doc1"><label for="cn-doc1">Inscrição Estadual (se houver)</label></div>
+        <div class="check-item"><input type="checkbox" id="cn-doc2"><label for="cn-doc2">Comprovante de Residência</label></div>
+        <div class="check-item"><input type="checkbox" id="cn-doc3"><label for="cn-doc3">Credenciamento (Diário Oficial e Decreto, se houver)</label></div>
+        <div class="check-item"><input type="checkbox" id="cn-doc4"><label for="cn-doc4">Alvará de Funcionamento</label></div>
+        <div class="check-item"><input type="checkbox" id="cn-doc5"><label for="cn-doc5">Contrato Social</label></div>
+        <div class="check-item"><input type="checkbox" id="cn-doc6"><label for="cn-doc6">Vigilância Sanitária</label></div>
+      </div>
+      <div style="margin-top:16px;">
+        <div class="upload-btns">
+          <button class="upload-btn" onclick="document.getElementById(&#39;cn-upload&#39;).click()">
+            <input type="file" id="cn-upload" multiple="" accept=".pdf,.jpg,.jpeg,.png" onchange="handleUpload(&#39;cn&#39;, this)">
+            <span class="ub-icon">📎</span>
+            <span>Anexar arquivo</span>
+            <span style="font-size:10px;font-weight:400;color:var(--text3)">PDF, JPG, PNG</span>
+          </button>
+          <button class="upload-btn" onclick="document.getElementById(&#39;cn-camera&#39;).click()">
+            <input type="file" id="cn-camera" multiple="" accept="image/*" capture="environment" onchange="handleUpload(&#39;cn&#39;, this)">
+            <span class="ub-icon">📷</span>
+            <span>Tirar foto</span>
+            <span style="font-size:10px;font-weight:400;color:var(--text3)">Usar câmera</span>
+          </button>
+        </div>
+        <div class="upload-list" id="cn-upload-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Observações</div>
+    <div class="section-body">
+      <div class="field"><textarea id="cn-obs" placeholder="Campo livre para observações..."></textarea></div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" onclick="saveCadastro(&#39;cnpj&#39;)">💾 Salvar Cadastro</button>
+    <button class="btn btn-secondary" onclick="clearForm(&#39;cn&#39;)">🔄 Limpar</button>
+  </div>
+</div>
+
+<!-- ABA 2: CPF -->
+<div class="tab-panel" id="panel-1">
+  <div class="section">
+    <div class="section-title">Dados do Cliente</div>
+    <div class="section-body grid grid-2">
+      <div class="field" style="grid-column:1/-1"><label>Nome Completo</label><input type="text" id="cf-nome" placeholder="Nome completo do cliente"></div>
+      <div class="field"><label>CPF</label><input type="text" id="cf-cpf" placeholder="000.000.000-00" maxlength="14" oninput="maskCPF(this)"></div>
+      <div class="field"><label>RG</label><input type="text" id="cf-rg" placeholder="RG"></div>
+      <div class="field"><label>Telefone</label><input type="text" id="cf-tel" placeholder="(00) 00000-0000" maxlength="15" oninput="maskPhone(this)"></div>
+      <div class="field" style="grid-column:1/-1"><label>E-mail</label><input type="email" id="cf-email" placeholder="cliente@email.com"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Endereço</div>
+    <div class="section-body grid grid-2">
+      <div class="field" style="position:relative">
+        <label>CEP</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="cf-cep" placeholder="00000-000" maxlength="9" oninput="maskCEP(this)" onblur="buscaCEP('cf')" style="flex:1">
+          <span id="cf-cep-loading" style="display:none;font-size:18px;animation:spin 1s linear infinite;">⏳</span>
+        </div>
+      </div>
+      <div class="field" style="grid-column:1/-1"><label>Endereço</label><input type="text" id="cf-end" placeholder="Rua, Avenida..."></div>
+      <div class="field"><label>Número</label><input type="text" id="cf-num" placeholder="Nº"></div>
+      <div class="field"><label>Bairro</label><input type="text" id="cf-bairro" placeholder="Bairro"></div>
+      <div class="field"><label>Cidade</label><input type="text" id="cf-cidade" placeholder="Cidade"></div>
+      <div class="field"><label>Estado</label>
+        <select id="cf-estado"><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Dados Comerciais</div>
+    <div class="section-body grid grid-2">
+      <div class="field"><label>Segmento</label>
+        <select id="cf-seg"><option value="">Selecione</option><optgroup label="ACUTE"><option>(ACUTE) HOSPITAIS</option><option>(ACUTE) PACIENTE A.F.</option><option>(ACUTE) PREFEITURAS</option><option>(ACUTE) UPA'S</option></optgroup><optgroup label="POS ACUTE"><option>(POS ACUTE) CIRURGICAS VAREJO</option><option>(POS ACUTE) CLINICA CARDIOLOGI</option><option>(POS ACUTE) CLINICA FISIOTERA</option><option>(POS ACUTE) CLINICA ODONTOLOGI</option><option>(POS ACUTE) CLINICA OFTALMOLOG</option><option>(POS ACUTE) CLINICA ORTOPEDIA</option><option>(POS ACUTE) CLINICA PODOLOGIA</option><option>(POS ACUTE) CLINICAS GERAIS</option><option>(POS ACUTE) CONSUMIDOR FINAL</option><option>(POS ACUTE) DISTRIBUIDOR</option><option>(POS ACUTE) ENFERMEIROS</option><option>(POS ACUTE) ESTETICA</option><option>(POS ACUTE) FARMACIAS</option><option>(POS ACUTE) HOME CARE</option><option>(POS ACUTE) INSTITU. DE ENSINO</option><option>(POS ACUTE) INSTITU. RELIGIOSA</option><option>(POS ACUTE) LABORATORIOS</option><option>(POS ACUTE) USINA</option><option>(POS ACUTE) VETERINARIO</option></optgroup></select>
+      </div>
+      <div class="field"><label>Vendedor</label><input type="text" id="cf-vend" placeholder="Nome do vendedor"></div>
+      <div class="field"><label>Tabela de Preço</label>
+        <input type="text" id="cf-tabela" placeholder="Informe a tabela de preço">
+      </div>
+      <div class="field"><label>Condição de Pagamento</label>
+        <input type="text" id="cf-cond" placeholder="Informe a condição de pagamento">
+      </div>
+      <div class="field"><label>Prazo de Pagamento</label><input type="text" id="cf-prazo" placeholder="Ex: 30 dias"></div>
+      <div class="field"><label>Limite de Crédito (R$)</label><input type="number" id="cf-limite" placeholder="0,00" min="0"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Documentação Necessária</div>
+    <div class="section-body">
+      <div class="checklist">
+        <div class="check-item"><input type="checkbox" id="cf-doc1"><label for="cf-doc1">Documento RG e CPF</label></div>
+        <div class="check-item"><input type="checkbox" id="cf-doc2"><label for="cf-doc2">Comprovante de Residência</label></div>
+      </div>
+      <div style="margin-top:16px;">
+        <div class="upload-btns">
+          <button class="upload-btn" onclick="document.getElementById(&#39;cf-upload&#39;).click()">
+            <input type="file" id="cf-upload" multiple="" accept=".pdf,.jpg,.jpeg,.png" onchange="handleUpload(&#39;cf&#39;, this)">
+            <span class="ub-icon">📎</span>
+            <span>Anexar arquivo</span>
+            <span style="font-size:10px;font-weight:400;color:var(--text3)">PDF, JPG, PNG</span>
+          </button>
+          <button class="upload-btn" onclick="document.getElementById(&#39;cf-camera&#39;).click()">
+            <input type="file" id="cf-camera" multiple="" accept="image/*" capture="environment" onchange="handleUpload(&#39;cf&#39;, this)">
+            <span class="ub-icon">📷</span>
+            <span>Tirar foto</span>
+            <span style="font-size:10px;font-weight:400;color:var(--text3)">Usar câmera</span>
+          </button>
+        </div>
+        <div class="upload-list" id="cf-upload-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Observações</div>
+    <div class="section-body">
+      <div class="field"><textarea id="cf-obs" placeholder="Campo livre para observações..."></textarea></div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" onclick="saveCadastro(&#39;cpf&#39;)">💾 Salvar Cadastro</button>
+    <button class="btn btn-secondary" onclick="clearForm(&#39;cf&#39;)">🔄 Limpar</button>
+  </div>
+</div>
+
+<!-- ABA 3: HISTÓRICO -->
+<div class="tab-panel" id="panel-2">
+  <div class="search-bar">
+    <input type="text" id="search-input" placeholder="🔍  Pesquisar por Nome, CPF ou CNPJ..." oninput="filterTable()">
+    <select id="filter-tipo" onchange="filterTable()" style="background:var(--surface);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:9px 14px;font-size:14px;font-family:&#39;DM Sans&#39;,sans-serif;outline:none;">
+      <option value="">Todos os tipos</option>
+      <option value="CNPJ">CNPJ</option>
+      <option value="CPF">CPF</option>
+    </select>
+    <button class="btn btn-secondary" onclick="exportCSV()">⬇️ Exportar CSV</button>
+  </div>
+
+  <div id="sel-bar">
+    <span id="sel-count">0 selecionados</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="clearSelection()" style="padding:7px 14px;font-size:12px;">✕ Limpar seleção</button>
+      <button class="btn btn-primary" onclick="gerarRelatorioSelecionados()" style="padding:7px 14px;font-size:12px;">📄 Gerar Relatório PDF</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="hist-table">
+      <thead>
+        <tr>
+          <th><input type="checkbox" class="row-check" id="check-all" onclick="toggleAll(this)" title="Selecionar todos"></th>
+          <th>Data</th>
+          <th>Tipo</th>
+          <th>Nome Completo</th>
+          <th>CPF/CNPJ</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="hist-body"></tbody>
+    </table>
+  </div>
+  <div class="empty" id="hist-empty" style="display: block;">
+    <div class="empty-icon">📋</div>
+    <div>Nenhum cadastro encontrado</div>
+    <div style="font-size:12px;margin-top:6px;color:var(--text3)">Os cadastros salvos aparecerão aqui</div>
+  </div>
+</div>
+
+</main>
+
+<!-- MODAL CONFIRMAÇÃO EXCLUSÃO -->
+<div class="modal-overlay" id="del-modal">
+  <div class="modal">
+    <h3>Excluir cadastro?</h3>
+    <p>Esta ação não pode ser desfeita. O cadastro será removido permanentemente.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDIÇÃO -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal" style="max-width:560px;">
+    <h3 style="margin-bottom:16px;">✏️ Editar Cadastro</h3>
+    <div class="grid grid-2" id="edit-fields" style="margin-bottom:16px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="document.getElementById(&#39;edit-modal&#39;).classList.remove(&#39;open&#39;)">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────
+let cadastros = JSON.parse(localStorage.getItem('cadastros') || '[]');
+let deleteIdx = null;
+let editIdx = null;
+const uploadFiles = { cn: [], cf: [] };
+
+// ─── CLOCK ───────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
+}
+updateClock(); setInterval(updateClock, 1000);
+
+// ─── TABS ─────────────────────────────────────────────
+function switchTab(idx) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+  if (idx === 2) renderTable(cadastros);
+}
+
+// ─── MASKS ───────────────────────────────────────────
+function maskCNPJ(el) {
+  let v = el.value.replace(/\D/g,'');
+  v = v.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3')
+       .replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2');
+  el.value = v.slice(0,18);
+}
+function maskCPF(el) {
+  let v = el.value.replace(/\D/g,'');
+  v = v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2');
+  el.value = v.slice(0,14);
+}
+function maskPhone(el) {
+  let v = el.value.replace(/\D/g,'');
+  if(v.length <= 10) v = v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3');
+  else v = v.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3');
+  el.value = v.slice(0,15);
+}
+function maskCEP(el) {
+  let v = el.value.replace(/\D/g,'').replace(/(\d{5})(\d)/,'$1-$2');
+  el.value = v.slice(0,9);
+  if (v.replace(/\D/g,'').length === 8) {
+    const prefix = el.id.startsWith('cn') ? 'cn' : 'cf';
+    buscaCEP(prefix);
+  }
+}
+
+// ─── BUSCA CEP ViaCEP ────────────────────────────────
+async function buscaCEP(prefix) {
+  const cepEl = document.getElementById(prefix + '-cep');
+  const cep = cepEl.value.replace(/\D/g,'');
+  if (cep.length !== 8) return;
+  const loader = document.getElementById(prefix + '-cep-loading');
+  loader.style.display = 'inline-block';
+  try {
+    const res = await fetch('https://viacep.com.br/ws/' + cep + '/json/');
+    const data = await res.json();
+    if (data.erro) {
+      showToast('CEP não encontrado.', 'err');
+      loader.style.display = 'none';
+      return;
+    }
+    document.getElementById(prefix + '-end').value    = data.logradouro || '';
+    document.getElementById(prefix + '-bairro').value = data.bairro     || '';
+    document.getElementById(prefix + '-cidade').value = data.localidade  || '';
+    const estadoEl = document.getElementById(prefix + '-estado');
+    const uf = data.uf || '';
+    for (let opt of estadoEl.options) {
+      if (opt.value === uf) { estadoEl.value = uf; break; }
+    }
+    showToast('Endereço preenchido automaticamente ✓', 'ok');
+    // Focus number field after auto-fill
+    const numEl = document.getElementById(prefix + '-num');
+    if (numEl) numEl.focus();
+  } catch(e) {
+    showToast('Erro ao buscar CEP. Verifique a conexão.', 'err');
+  }
+  loader.style.display = 'none';
+}
+
+// ─── UPLOAD ──────────────────────────────────────────
+function handleUpload(prefix, input) {
+  Array.from(input.files).forEach(f => {
+    uploadFiles[prefix].push(f);
+    const item = document.createElement('div');
+    item.className = 'upload-item';
+    const idx = uploadFiles[prefix].length - 1;
+    item.innerHTML = `<span class="upload-item-name">📄 ${f.name}</span><span class="remove-file" onclick="removeFile('${prefix}',${idx},this.parentElement)">×</span>`;
+    document.getElementById(prefix+'-upload-list').appendChild(item);
+  });
+  input.value = '';
+}
+function removeFile(prefix, idx, el) {
+  uploadFiles[prefix].splice(idx, 1);
+  el.remove();
+}
+
+// ─── SAVE ─────────────────────────────────────────────
+// ─── VALIDATION ──────────────────────────────────────
+let valTimer;
+function showValMsg(msg) {
+  const el = document.getElementById('val-msg');
+  el.textContent = '⚠️  ' + msg;
+  el.classList.add('show');
+  clearTimeout(valTimer);
+  valTimer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+function validateFields(fields) {
+  // fields: array of {id, label}
+  // returns first missing field name or null
+  let firstInvalid = null;
+  // clear previous invalids
+  document.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+  for (const f of fields) {
+    const el = document.getElementById(f.id);
+    if (!el) continue;
+    const val = el.value.trim();
+    if (!val) {
+      el.classList.add('invalid');
+      el.addEventListener('input', function clear() {
+        el.classList.remove('invalid'); el.removeEventListener('input', clear);
+      }, {once:true});
+      if (!firstInvalid) firstInvalid = f.label;
+    }
+  }
+  return firstInvalid;
+}
+
+// ─── SAVE ─────────────────────────────────────────────
+function saveCadastro(tipo) {
+  let rec = {};
+  if (tipo === 'cnpj') {
+    const cnpjFields = [
+      // Dados da Empresa
+      {id:'cn-razao',   label:'Razão Social'},
+      {id:'cn-cnpj',    label:'CNPJ'},
+      {id:'cn-tel',     label:'Telefone'},
+      {id:'cn-email',   label:'E-mail'},
+      {id:'cn-resp',    label:'Responsável'},
+      // Endereço
+      {id:'cn-end',     label:'Endereço'},
+      {id:'cn-num',     label:'Número'},
+      {id:'cn-bairro',  label:'Bairro'},
+      {id:'cn-cidade',  label:'Cidade'},
+      {id:'cn-estado',  label:'Estado'},
+      {id:'cn-cep',     label:'CEP'},
+      // Dados Comerciais
+      {id:'cn-seg',     label:'Segmento'},
+      {id:'cn-vend',    label:'Vendedor'},
+      {id:'cn-tabela',  label:'Tabela de Preço'},
+      {id:'cn-cond',    label:'Condição de Pagamento'},
+      {id:'cn-prazo',   label:'Prazo de Pagamento'},
+      {id:'cn-limite',  label:'Limite de Crédito'},
+    ];
+    const missing = validateFields(cnpjFields);
+    if (missing) {
+      showValMsg(`O campo "${missing}" ainda não está preenchido.`);
+      return;
+    }
+    rec = {
+      tipo:'CNPJ',
+      nome: document.getElementById('cn-razao').value.trim(),
+      doc:  document.getElementById('cn-cnpj').value.trim(),
+      fantasia: document.getElementById('cn-fantasia').value,
+      ie:       document.getElementById('cn-ie').value,
+      tel:      document.getElementById('cn-tel').value,
+      email:    document.getElementById('cn-email').value,
+      resp:     document.getElementById('cn-resp').value,
+      end:      document.getElementById('cn-end').value,
+      num:      document.getElementById('cn-num').value,
+      bairro:   document.getElementById('cn-bairro').value,
+      cidade:   document.getElementById('cn-cidade').value,
+      estado:   document.getElementById('cn-estado').value,
+      cep:      document.getElementById('cn-cep').value,
+      seg:      document.getElementById('cn-seg').value,
+      vend:     document.getElementById('cn-vend').value,
+      tabela:   document.getElementById('cn-tabela').value,
+      cond:     document.getElementById('cn-cond').value,
+      prazo:    document.getElementById('cn-prazo').value,
+      limite:   document.getElementById('cn-limite').value,
+      obs:      document.getElementById('cn-obs').value,
+      docs: [1,2,3,4,5,6].filter(i=>document.getElementById('cn-doc'+i).checked).map(i=>document.getElementById('cn-doc'+i).nextElementSibling.textContent),
+      status:'Ativo',
+      data: new Date().toLocaleDateString('pt-BR')
+    };
+  } else {
+    const cpfFields = [
+      // Dados do Cliente
+      {id:'cf-nome',   label:'Nome Completo'},
+      {id:'cf-cpf',    label:'CPF'},
+      {id:'cf-rg',     label:'RG'},
+      {id:'cf-tel',    label:'Telefone'},
+      {id:'cf-email',  label:'E-mail'},
+      // Endereço
+      {id:'cf-end',    label:'Endereço'},
+      {id:'cf-num',    label:'Número'},
+      {id:'cf-bairro', label:'Bairro'},
+      {id:'cf-cidade', label:'Cidade'},
+      {id:'cf-estado', label:'Estado'},
+      {id:'cf-cep',    label:'CEP'},
+      // Dados Comerciais
+      {id:'cf-seg',    label:'Segmento'},
+      {id:'cf-vend',   label:'Vendedor'},
+      {id:'cf-tabela', label:'Tabela de Preço'},
+      {id:'cf-cond',   label:'Condição de Pagamento'},
+      {id:'cf-prazo',  label:'Prazo de Pagamento'},
+      {id:'cf-limite', label:'Limite de Crédito'},
+    ];
+    const missing = validateFields(cpfFields);
+    if (missing) {
+      showValMsg(`O campo "${missing}" ainda não está preenchido.`);
+      return;
+    }
+    rec = {
+      tipo:'CPF',
+      nome:  document.getElementById('cf-nome').value.trim(),
+      doc:   document.getElementById('cf-cpf').value.trim(),
+      rg:    document.getElementById('cf-rg').value,
+      tel:   document.getElementById('cf-tel').value,
+      email: document.getElementById('cf-email').value,
+      end:   document.getElementById('cf-end').value,
+      num:   document.getElementById('cf-num').value,
+      bairro:document.getElementById('cf-bairro').value,
+      cidade:document.getElementById('cf-cidade').value,
+      estado:document.getElementById('cf-estado').value,
+      cep:   document.getElementById('cf-cep').value,
+      seg:   document.getElementById('cf-seg').value,
+      vend:  document.getElementById('cf-vend').value,
+      tabela:document.getElementById('cf-tabela').value,
+      cond:  document.getElementById('cf-cond').value,
+      prazo: document.getElementById('cf-prazo').value,
+      limite:document.getElementById('cf-limite').value,
+      obs:   document.getElementById('cf-obs').value,
+      docs: [1,2].filter(i=>document.getElementById('cf-doc'+i).checked).map(i=>document.getElementById('cf-doc'+i).nextElementSibling.textContent),
+      status:'Ativo',
+      data: new Date().toLocaleDateString('pt-BR')
+    };
+  }
+  cadastros.push(rec);
+  localStorage.setItem('cadastros', JSON.stringify(cadastros));
+  showToast('Cadastro salvo com sucesso! ✓','ok');
+  clearForm(tipo==='cnpj'?'cn':'cf');
+}
+
+// ─── CLEAR ────────────────────────────────────────────
+function clearForm(p) {
+  document.querySelectorAll(`[id^="${p}-"]`).forEach(el => {
+    if(el.type==='checkbox') el.checked=false;
+    else if(el.tagName!=='BUTTON') el.value='';
+  });
+  uploadFiles[p] = [];
+  const ul = document.getElementById(p+'-upload-list');
+  if(ul) ul.innerHTML='';
+}
+
+// ─── SELECTION ───────────────────────────────────────
+let selectedIdxs = new Set();
+
+function updateSelBar() {
+  const bar = document.getElementById('sel-bar');
+  const cnt = document.getElementById('sel-count');
+  if (selectedIdxs.size > 0) {
+    bar.classList.add('visible');
+    cnt.textContent = `${selectedIdxs.size} cliente${selectedIdxs.size>1?'s':''} selecionado${selectedIdxs.size>1?'s':''}`;
+  } else {
+    bar.classList.remove('visible');
+  }
+  const all = document.getElementById('check-all');
+  if (all) {
+    const boxes = document.querySelectorAll('.row-check-item');
+    all.checked = boxes.length > 0 && [...boxes].every(b => b.checked);
+    all.indeterminate = selectedIdxs.size > 0 && !all.checked;
+  }
+}
+
+function toggleRow(idx, cb) {
+  const tr = cb.closest('tr');
+  if (cb.checked) { selectedIdxs.add(idx); tr.classList.add('selected-row'); }
+  else { selectedIdxs.delete(idx); tr.classList.remove('selected-row'); }
+  updateSelBar();
+}
+
+function toggleAll(cb) {
+  document.querySelectorAll('.row-check-item').forEach(box => {
+    box.checked = cb.checked;
+    const idx = parseInt(box.dataset.idx);
+    const tr = box.closest('tr');
+    if (cb.checked) { selectedIdxs.add(idx); tr.classList.add('selected-row'); }
+    else { selectedIdxs.delete(idx); tr.classList.remove('selected-row'); }
+  });
+  updateSelBar();
+}
+
+function clearSelection() {
+  selectedIdxs.clear();
+  document.querySelectorAll('.row-check-item').forEach(b => { b.checked=false; b.closest('tr').classList.remove('selected-row'); });
+  const all = document.getElementById('check-all');
+  if(all) { all.checked=false; all.indeterminate=false; }
+  updateSelBar();
+}
+
+// ─── RENDER TABLE ─────────────────────────────────────
+function renderTable(data) {
+  const tbody = document.getElementById('hist-body');
+  const empty = document.getElementById('hist-empty');
+  tbody.innerHTML = '';
+  selectedIdxs.clear();
+  updateSelBar();
+  if (!data || data.length === 0) { empty.style.display='block'; return; }
+  empty.style.display='none';
+  data.forEach((r) => {
+    const realIdx = cadastros.indexOf(r);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="checkbox" class="row-check row-check-item" data-idx="${realIdx}" onchange="toggleRow(${realIdx},this)"></td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px">${r.data}</td>
+      <td><span class="badge badge-${r.tipo.toLowerCase()}">${r.tipo}</span></td>
+      <td style="color:var(--text);font-weight:500">${r.nome}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px">${r.doc}</td>
+      <td><div class="td-actions">
+        <button class="btn btn-secondary" style="padding:5px 10px;font-size:11px" onclick="editCadastro(${realIdx})">✏️</button>
+        <button class="btn btn-danger" style="padding:5px 10px;font-size:11px" onclick="askDelete(${realIdx})">🗑️</button>
+        <button class="btn btn-success" style="padding:5px 10px;font-size:11px" title="Gerar PDF individual" onclick="gerarRelatorio([${realIdx}])">📄</button>
+      </div></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ─── GERAR RELATÓRIO PDF ──────────────────────────────
+function gerarRelatorioSelecionados() {
+  if (selectedIdxs.size === 0) { showToast('Selecione ao menos um cadastro.','err'); return; }
+  gerarRelatorio([...selectedIdxs]);
+}
+
+function gerarRelatorio(idxs) {
+  const registros = idxs.map(i => cadastros[i]).filter(Boolean);
+  if (!registros.length) { showToast('Nenhum registro encontrado.','err'); return; }
+  const now = new Date().toLocaleString('pt-BR');
+  const dataStr = new Date().toLocaleDateString('pt-BR');
+
+  function row(label, val) {
+    if (!val || val === 'undefined') return '';
+    return '<tr><td class="lbl">' + label + '</td><td class="val">' + (val||'—') + '</td></tr>';
+  }
+  function section(title, content) {
+    return '<div class="sec"><div class="sec-title">' + title + '</div>' + content + '</div>';
+  }
+  function buildFicha(r) {
+    const isCNPJ = r.tipo === 'CNPJ';
+    const dadosPessoais = isCNPJ
+      ? '<table class="info-table">'
+        + row('Razão Social', r.nome)
+        + row('Nome Fantasia', r.fantasia)
+        + row('CNPJ', r.doc)
+        + row('Inscrição Estadual', r.ie)
+        + row('Telefone', r.tel)
+        + row('E-mail', r.email)
+        + row('Responsável', r.resp)
+        + '</table>'
+      : '<table class="info-table">'
+        + row('Nome Completo', r.nome)
+        + row('CPF', r.doc)
+        + row('RG', r.rg)
+        + row('Telefone', r.tel)
+        + row('E-mail', r.email)
+        + '</table>';
+
+    const endereco = '<table class="info-table">'
+      + row('Endereço', (r.end||'') + (r.num ? ', Nº ' + r.num : ''))
+      + row('Bairro', r.bairro)
+      + row('Cidade / Estado', [r.cidade, r.estado].filter(Boolean).join(' / '))
+      + row('CEP', r.cep)
+      + '</table>';
+
+    const comercial = '<table class="info-table">'
+      + row('Segmento', r.seg)
+      + row('Vendedor', r.vend)
+      + row('Tabela de Preço', r.tabela)
+      + row('Condição de Pagamento', r.cond)
+      + row('Prazo de Pagamento', r.prazo)
+      + row('Limite de Crédito', r.limite ? 'R$ ' + parseFloat(r.limite).toLocaleString('pt-BR',{minimumFractionDigits:2}) : '')
+      + '</table>';
+
+    const docsList = r.docs && r.docs.length
+      ? r.docs.map(function(d){ return '<div class="doc-item">✓ ' + d + '</div>'; }).join('')
+      : '<div style="color:#999">Nenhum documento marcado</div>';
+
+    const statusColor = r.status==='Ativo'?'#1a7a52':r.status==='Pendente'?'#a06010':'#7a1a1a';
+    const statusBg = r.status==='Ativo'?'#e6f9f2':r.status==='Pendente'?'#fff3e0':'#fdecea';
+
+    return '<div class="ficha">'
+      + '<div class="ficha-header">'
+      + '<div>'
+      + '<div class="ficha-tipo">' + r.tipo + '</div>'
+      + '<div class="ficha-nome">' + r.nome + '</div>'
+      + '<div class="ficha-doc">' + r.doc + '</div>'
+      + '</div>'
+      + '<div style="text-align:right">'
+      + '<span class="status-badge" style="background:' + statusBg + ';color:' + statusColor + '">' + r.status + '</span>'
+      + '<div class="ficha-data">Cadastrado em: ' + r.data + '</div>'
+      + '</div></div>'
+      + section(isCNPJ ? 'Dados da Empresa' : 'Dados do Cliente', dadosPessoais)
+      + section('Endereço', endereco)
+      + section('Dados Comerciais', comercial)
+      + section('Documentação', '<div class="docs-list">' + docsList + '</div>')
+      + (r.obs ? section('Observações', '<div class="obs">' + r.obs + '</div>') : '')
+      + '</div>';
+  }
+
+  const fichasHtml = registros.map(function(r){ return buildFicha(r); }).join('');
+  const totalCNPJ = registros.filter(function(r){ return r.tipo==='CNPJ'; }).length;
+  const totalCPF = registros.filter(function(r){ return r.tipo==='CPF'; }).length;
+  const totalAtivos = registros.filter(function(r){ return r.status==='Ativo'; }).length;
+
+  const htmlContent = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">'
+    + '<style>'
+    + '* { box-sizing: border-box; margin: 0; padding: 0; }'
+    + 'body { font-family: Arial, sans-serif; background: #f4f6fb; color: #1a1f35; font-size: 13px; }'
+    + '.page { max-width: 820px; margin: 0 auto; padding: 32px 24px; }'
+    + '.report-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #4f7cff; padding-bottom: 18px; margin-bottom: 28px; }'
+    + '.report-title { font-size: 22px; font-weight: 700; color: #1a1f35; }'
+    + '.report-sub { font-size: 12px; color: #8a94b0; margin-top: 4px; }'
+    + '.report-meta { text-align: right; font-size: 11px; color: #8a94b0; line-height: 1.6; }'
+    + '.ficha { background: #fff; border-radius: 10px; border: 1px solid #dde3f0; margin-bottom: 28px; overflow: hidden; }'
+    + '.ficha-header { display: flex; justify-content: space-between; align-items: flex-start; background: linear-gradient(135deg,#1e2333,#2a3050); padding: 20px 24px; color: #fff; }'
+    + '.ficha-tipo { display: inline-block; background: rgba(79,124,255,.3); color: #a8c0ff; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; margin-bottom: 6px; }'
+    + '.ficha-nome { font-size: 18px; font-weight: 700; margin-bottom: 4px; }'
+    + '.ficha-doc { font-size: 13px; color: #a8b8d8; }'
+    + '.ficha-data { font-size: 11px; color: #8a94b0; margin-top: 6px; }'
+    + '.status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }'
+    + '.sec { border-top: 1px solid #edf0f7; }'
+    + '.sec-title { padding: 10px 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #8a94b0; background: #f8f9fc; border-bottom: 1px solid #edf0f7; }'
+    + '.info-table { width: 100%; border-collapse: collapse; }'
+    + '.info-table tr { border-bottom: 1px solid #f0f2f8; }'
+    + '.info-table tr:last-child { border-bottom: none; }'
+    + '.info-table .lbl { padding: 9px 20px; color: #8a94b0; font-weight: 600; font-size: 12px; width: 38%; }'
+    + '.info-table .val { padding: 9px 20px; color: #1a1f35; font-weight: 500; }'
+    + '.docs-list { padding: 14px 20px; display: flex; flex-direction: column; gap: 7px; }'
+    + '.doc-item { color: #1a7a52; font-size: 13px; font-weight: 500; }'
+    + '.obs { padding: 14px 20px; color: #555; font-size: 13px; line-height: 1.6; }'
+    + '.report-footer { text-align: center; padding: 20px 0 10px; font-size: 11px; color: #aab; border-top: 1px solid #dde3f0; margin-top: 12px; }'
+    + '.summary-box { background: #fff; border: 1px solid #dde3f0; border-radius: 10px; padding: 16px 24px; margin-bottom: 24px; display: flex; gap: 32px; flex-wrap: wrap; }'
+    + '.summary-item { text-align: center; }'
+    + '.summary-num { font-size: 28px; font-weight: 700; color: #4f7cff; }'
+    + '.summary-lbl { font-size: 11px; color: #8a94b0; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }'
+    + '</style></head><body>'
+    + '<div class="page">'
+    + '<div class="report-header">'
+    + '<div><div class="report-title">Relatorio de Cadastros</div><div class="report-sub">Sistema de Cadastro de Clientes</div></div>'
+    + '<div class="report-meta"><div>Gerado em: ' + now + '</div><div>Total: ' + registros.length + ' registro' + (registros.length>1?'s':'') + '</div></div>'
+    + '</div>'
+    + '<div class="summary-box">'
+    + '<div class="summary-item"><div class="summary-num">' + registros.length + '</div><div class="summary-lbl">Total</div></div>'
+    + '<div class="summary-item"><div class="summary-num">' + totalCNPJ + '</div><div class="summary-lbl">CNPJ</div></div>'
+    + '<div class="summary-item"><div class="summary-num">' + totalCPF + '</div><div class="summary-lbl">CPF</div></div>'
+    + '<div class="summary-item"><div class="summary-num">' + totalAtivos + '</div><div class="summary-lbl">Ativos</div></div>'
+    + '</div>'
+    + fichasHtml
+    + '<div class="report-footer">Documento gerado automaticamente em ' + now + ' · Sistema de Cadastro de Clientes</div>'
+    + '</div></body></html>';
+
+  const fname = registros.length === 1
+    ? 'relatorio_' + registros[0].nome.replace(/\s+/g,'_').replace(/[^a-zA-Z0-9_]/g,'') + '_' + dataStr.replace(/\//g,'-') + '.pdf'
+    : 'relatorio_cadastros_' + idxs.length + 'clientes_' + dataStr.replace(/\//g,'-') + '.pdf';
+
+  showToast('⏳ Gerando PDF...', 'ok');
+
+  const container = document.createElement('div');
+  container.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;background:#f4f6fb;z-index:-1;';
+  container.innerHTML = htmlContent;
+  document.body.appendChild(container);
+
+  setTimeout(function() {
+    const pageEl = container.querySelector('.page');
+    html2canvas(pageEl, { scale: 2, useCORS: true, backgroundColor: '#f4f6fb', logging: false })
+    .then(function(canvas) {
+      document.body.removeChild(container);
+      var jsPDF = window.jspdf.jsPDF;
+      var pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      var pageW = pdf.internal.pageSize.getWidth();
+      var pageH = pdf.internal.pageSize.getHeight();
+      var imgW = pageW;
+      var imgH = (canvas.height * imgW) / canvas.width;
+      var imgData = canvas.toDataURL('image/jpeg', 0.92);
+      var yPos = 0;
+      var remainH = imgH;
+      while (remainH > 0) {
+        pdf.addImage(imgData, 'JPEG', 0, -yPos, imgW, imgH);
+        remainH -= pageH;
+        yPos += pageH;
+        if (remainH > 0) pdf.addPage();
+      }
+      var pdfBlob = pdf.output('blob');
+      var pdfUrl = URL.createObjectURL(pdfBlob);
+      showPdfModal(pdfBlob, pdfUrl, fname);
+    }).catch(function(err) {
+      document.body.removeChild(container);
+      showToast('Erro ao gerar PDF.', 'err');
+      console.error(err);
+    });
+  }, 300);
+}
+
+function showPdfModal(pdfBlob, pdfUrl, fname) {
+  var old = document.getElementById('pdf-share-modal');
+  if (old) old.remove();
+  var nomeCliente = fname.replace('.pdf','').replace(/_/g,' ');
+  var texto = encodeURIComponent('Segue o relatorio de cadastro: ' + nomeCliente);
+  var modal = document.createElement('div');
+  modal.id = 'pdf-share-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+  // Detecta se é Android
+  var isAndroid = /android/i.test(navigator.userAgent);
+  var pastaInfo = isAndroid
+    ? '📁 O arquivo será salvo em: <strong>Armazenamento Interno → Downloads</strong><br><span style="font-size:11px;color:var(--text3)">Acesse pelo app <b>Meus Arquivos</b> ou <b>Gerenciador de Arquivos</b></span>'
+    : '📁 O arquivo será salvo na pasta <strong>Downloads</strong> do seu dispositivo.';
+
+  modal.innerHTML =
+    '<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;max-width:420px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.5);">'
+    + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><span style="font-size:24px">📄</span><h3 style="font-size:16px;font-weight:700;color:var(--text)">PDF Gerado com Sucesso!</h3></div>'
+    + '<p style="color:var(--text2);font-size:13px;margin-bottom:14px;">Escolha o que deseja fazer com o relatório:</p>'
+    + '<div style="background:rgba(79,124,255,.10);border:1px solid rgba(79,124,255,.25);border-radius:8px;padding:11px 14px;margin-bottom:14px;font-size:12px;color:var(--text2);line-height:1.6;">' + pastaInfo + '</div>'
+    + '<div style="display:flex;flex-direction:column;gap:10px;">'
+    + '<a id="pdf-download-btn" href="' + pdfUrl + '" download="' + fname + '" style="display:flex;align-items:center;gap:12px;padding:13px 18px;background:var(--accent);color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">'
+    +   '<span style="font-size:20px">⬇️</span>'
+    +   '<div><div>Baixar PDF</div><div style="font-size:11px;font-weight:400;opacity:.85">' + fname + '</div></div></a>'
+    + '<button id="pdf-whatsapp-btn" style="display:flex;align-items:center;gap:12px;padding:13px 18px;background:#25d366;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;width:100%;text-align:left;">'
+    +   '<span style="font-size:22px">💬</span>'
+    +   '<div><div>Compartilhar no WhatsApp</div><div style="font-size:11px;font-weight:400;opacity:.85">Baixar e abrir WhatsApp</div></div></button>'
+    + '<button id="pdf-telegram-btn" style="display:flex;align-items:center;gap:12px;padding:13px 18px;background:#0088cc;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;width:100%;text-align:left;">'
+    +   '<span style="font-size:22px">✈️</span>'
+    +   '<div><div>Compartilhar no Telegram</div><div style="font-size:11px;font-weight:400;opacity:.85">Baixar e abrir Telegram</div></div></button>'
+    + '<button id="pdf-share-native-btn" style="display:flex;align-items:center;gap:12px;padding:13px 18px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;width:100%;text-align:left;">'
+    +   '<span style="font-size:20px">📤</span>'
+    +   '<div><div>Mais opções</div><div style="font-size:11px;font-weight:400;color:var(--text2)">Compartilhar via outros apps</div></div></button>'
+    + '</div>'
+    + '<button id="pdf-close-btn" style="width:100%;margin-top:16px;padding:10px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;cursor:pointer;font-family:inherit;">Fechar</button>'
+    + '</div>';
+  document.body.appendChild(modal);
+
+  document.getElementById('pdf-close-btn').addEventListener('click', function() {
+    modal.remove(); URL.revokeObjectURL(pdfUrl);
+  });
+  document.getElementById('pdf-download-btn').addEventListener('click', function() {
+    setTimeout(function(){ modal.remove(); URL.revokeObjectURL(pdfUrl); }, 500);
+  });
+  document.getElementById('pdf-whatsapp-btn').addEventListener('click', async function() {
+    // Tenta Web Share API com arquivo (funciona em Android Chrome/WebView modernos)
+    if (navigator.share) {
+      try {
+        var file = new File([pdfBlob], fname, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Relatório de Cadastro', text: 'Segue o relatório de cadastro.' });
+          return;
+        }
+      } catch(e) { /* usuário cancelou ou não suportado */ }
+    }
+    // Fallback: baixa o PDF e abre WhatsApp Web (funciona no WebView)
+    var a = document.createElement('a'); a.href = pdfUrl; a.download = fname; a.click();
+    setTimeout(function(){
+      var waUrl = 'https://web.whatsapp.com/';
+      try { window.open(waUrl, '_blank'); } catch(e) {}
+    }, 800);
+    showToast('PDF salvo em Downloads! Abra o WhatsApp e anexe o arquivo.', 'ok');
+  });
+  document.getElementById('pdf-telegram-btn').addEventListener('click', async function() {
+    if (navigator.share) {
+      try {
+        var file = new File([pdfBlob], fname, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Relatório de Cadastro', text: 'Segue o relatório de cadastro.' });
+          return;
+        }
+      } catch(e) {}
+    }
+    var a = document.createElement('a'); a.href = pdfUrl; a.download = fname; a.click();
+    setTimeout(function(){
+      try { window.open('https://telegram.org/', '_blank'); } catch(e) {}
+    }, 800);
+    showToast('PDF salvo em Downloads! Abra o Telegram e anexe o arquivo.', 'ok');
+  });
+  document.getElementById('pdf-share-native-btn').addEventListener('click', async function() {
+    // Web Share API — melhor opção no Android (abre o menu nativo de compartilhamento)
+    if (navigator.share) {
+      try {
+        var file = new File([pdfBlob], fname, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Relatório de Cadastro', text: 'Segue o relatório.' });
+          return;
+        }
+        // Fallback sem arquivo
+        await navigator.share({ title: 'Relatório de Cadastro', text: 'Segue o relatório de cadastro.' });
+        return;
+      } catch(e) { if (e.name !== 'AbortError') {} }
+    }
+    // Último recurso: baixar direto
+    var a = document.createElement('a'); a.href = pdfUrl; a.download = fname; a.click();
+    showToast('PDF salvo em Downloads! Compartilhe pelo Meus Arquivos.', 'ok');
+  });
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) { modal.remove(); URL.revokeObjectURL(pdfUrl); }
+  });
+}
+// ─── FILTER ──────────────────────────────────────────
+function filterTable() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const tipo = document.getElementById('filter-tipo').value;
+  const filtered = cadastros.filter(r => {
+    const matchQ = !q || r.nome.toLowerCase().includes(q) || r.doc.includes(q);
+    const matchT = !tipo || r.tipo === tipo;
+    return matchQ && matchT;
+  });
+  renderTable(filtered);
+}
+
+// ─── DELETE ──────────────────────────────────────────
+function askDelete(idx) {
+  deleteIdx = idx;
+  document.getElementById('del-modal').classList.add('open');
+}
+function closeModal() {
+  deleteIdx = null;
+  document.getElementById('del-modal').classList.remove('open');
+}
+function confirmDelete() {
+  if (deleteIdx !== null) {
+    cadastros.splice(deleteIdx, 1);
+    localStorage.setItem('cadastros', JSON.stringify(cadastros));
+    showToast('Cadastro excluído.','ok');
+    renderTable(cadastros);
+  }
+  closeModal();
+}
+
+// ─── EDIT ─────────────────────────────────────────────
+function editCadastro(idx) {
+  editIdx = idx;
+  const r = cadastros[idx];
+  const fields = document.getElementById('edit-fields');
+  const editableFields = [
+    {key:'nome', label:'Nome / Razão Social'},
+    {key:'doc', label: r.tipo==='CNPJ'?'CNPJ':'CPF'},
+    {key:'tel', label:'Telefone'},
+    {key:'email', label:'E-mail'},
+    {key:'cidade', label:'Cidade'},
+    {key:'vend', label:'Vendedor'},
+    {key:'seg', label:'Segmento'},
+    {key:'status', label:'Status', type:'select', options:['Ativo','Pendente','Inativo']},
+  ];
+  fields.innerHTML = editableFields.map(f => {
+    if(f.type==='select') {
+      const opts = f.options.map(o=>`<option ${r[f.key]===o?'selected':''}>${o}</option>`).join('');
+      return `<div class="field"><label>${f.label}</label><select id="edit-${f.key}">${opts}</select></div>`;
+    }
+    return `<div class="field"><label>${f.label}</label><input type="text" id="edit-${f.key}" value="${r[f.key]||''}"></div>`;
+  }).join('');
+  document.getElementById('edit-modal').classList.add('open');
+}
+function saveEdit() {
+  if (editIdx === null) return;
+  const r = cadastros[editIdx];
+  ['nome','doc','tel','email','cidade','vend','seg','status'].forEach(k => {
+    const el = document.getElementById('edit-'+k);
+    if(el) r[k] = el.value;
+  });
+  localStorage.setItem('cadastros', JSON.stringify(cadastros));
+  document.getElementById('edit-modal').classList.remove('open');
+  renderTable(cadastros);
+  showToast('Cadastro atualizado! ✓','ok');
+}
+
+// ─── PRINT / PDF ─────────────────────────────────────
+function printFicha(tipo) {
+  switchTab(tipo==='cnpj'?0:1);
+  setTimeout(()=>window.print(), 200);
+}
+function gerarPDF(tipo) {
+  showToast('Para gerar PDF, use a opção "Imprimir" → "Salvar como PDF" no diálogo de impressão.','ok');
+  setTimeout(()=>printFicha(tipo), 1000);
+}
+
+// ─── EXPORT CSV ──────────────────────────────────────
+function exportCSV() {
+  if (!cadastros.length) { showToast('Nenhum cadastro para exportar.','err'); return; }
+  const headers = ['Data','Tipo','Nome','CPF/CNPJ','Vendedor','Segmento','Status'];
+  const rows = cadastros.map(r=>[r.data,r.tipo,`"${r.nome}"`,r.doc,r.vend||'',r.seg||'',r.status]);
+  const csv = [headers.join(','),...rows.map(r=>r.join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(csv);
+  a.download = 'cadastros_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  showToast('CSV exportado! ✓','ok');
+}
+
+// ─── TOAST ───────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.className=''; }, 3200);
+}
+
+// ─── THEME ────────────────────────────────────────────
+function applyTheme(dark) {
+  document.body.classList.toggle('light', !dark);
+  const btn = document.getElementById('theme-btn');
+  btn.textContent = dark ? '🌙' : '☀️';
+  btn.title = dark ? 'Modo claro' : 'Modo escuro';
+  localStorage.setItem('theme', dark ? 'dark' : 'light');
+}
+function toggleTheme() {
+  const isDark = !document.body.classList.contains('light');
+  applyTheme(!isDark);
+}
+(function initTheme() {
+  const saved = localStorage.getItem('theme');
+  if (saved) {
+    applyTheme(saved === 'dark');
+  } else {
+    const hour = new Date().getHours();
+    applyTheme(hour < 6 || hour >= 18);
+  }
+})();
+
+// ─── INIT ─────────────────────────────────────────────
+renderTable(cadastros);
+</script>
+
+
+</body></html>
